@@ -1,0 +1,19 @@
+version: 2
+
+
+sources:
+- name: job_market
+  dataset: job_market
+  tables:
+  - name: jobs
+    columns:
+    - name: title
+      data_tests:
+        - not_null
+    - name: company_name
+      data_tests:
+        - not_null
+    - name: job_id
+      data_tests:
+        - not_null
+        - unique
