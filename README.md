@@ -68,7 +68,7 @@ python load_to_bigquery.py
 If it worked, the script prints a success message, and the table `jobs` in your `job_market` dataset holds one row per posting.
 
 
-9. Create the file profiles.yml in the folder C:\Users\YourName\.dbt, replacing YourName with your Windows user name. 
+9. Create the file profiles.yml in the folder `C:\Users\YourName\.dbt`, replacing YourName with your Windows user name. 
 
 Put this inside the file, and replace your-project-id with your own Google Cloud project ID: 
 
@@ -145,4 +145,4 @@ The repository also contains load_to_duckdb.py, an early experiment that loads t
 
 A pipeline must give the same result when it runs twice. My first version added rows every time I loaded the data, so running the load twice gave me duplicate postings. I fixed this by replacing the table on every load, so a rerun always ends with the same data. 
 
-A pipeline should stop with an error instead of carriying on. A typo in the key name `jobs_results` made the script find no postings, and it finished without any error. This matters because dbt tests pass on an empty table, so an empty file would have wiped my good data without any warning. Now the script stops with an error if it sees no postings. 
+A pipeline should stop with an error instead of carrying on. A typo in the key name `jobs_results` made the script find no postings, and it finished without any error. This matters because dbt tests pass on an empty table, so an empty file would have wiped my good data without any warning. Now the script stops with an error if it sees no postings. 
