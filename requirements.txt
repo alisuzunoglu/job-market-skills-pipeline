@@ -1,0 +1,7 @@
+google-search-results # gives google search, asks serpapi for jobs
+python-dotenv # reads secret .env key
+pandas # tool for table making
+pyarrow # packs tables in a format bigquery can read
+google-cloud-bigquery # connects to bigquery
+dbt-bigquery # dbt plus part talking to bigquery
+duckdb # local database, smaller than bigquery
