@@ -1,15 +1,5 @@
-Welcome to your new dbt project!
+# job_market_dbt 
 
-### Using the starter project
+This folder holds the dbt project for the job-market-skills-pipeline. It runs four tests on the `jobs` table in BigQuery: `title`, `company_name`, and `job_id` are never empty, and `job_id` is unique. 
 
-Try running the following commands:
-- dbt run
-- dbt test
-
-
-### Resources:
-- Learn more about dbt [in the docs](https://docs.getdbt.com/docs/introduction)
-- Check out [Discourse](https://discourse.getdbt.com/) for commonly asked questions and answers
-- Join the [chat](https://community.getdbt.com/) on Slack for live discussions and support
-- Find [dbt events](https://events.getdbt.com) near you
-- Check out [the blog](https://blog.getdbt.com/) for the latest news on dbt's development and best practices
+To run them, load the data and create your `profiles.yml` as described in the README, then run `dbt test` from this folder. A passing run ends with PASS=4. 
