@@ -5,7 +5,7 @@ sources:
 - name: job_market
   dataset: job_market
   tables:
-  - name: jobs
+  - name: jobs_latest
     columns:
     - name: title
       data_tests:
@@ -17,3 +17,4 @@ sources:
       data_tests:
         - not_null
         - unique
+      
