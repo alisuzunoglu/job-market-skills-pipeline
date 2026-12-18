@@ -1,6 +1,5 @@
 version: 2
 
-
 sources:
 - name: job_market
   dataset: job_market
@@ -17,4 +16,3 @@ sources:
       data_tests:
         - not_null
         - unique
-      

@@ -5,7 +5,7 @@ A data pipeline that collects job postings from Google Jobs (through the SerpApi
 ## How it works
 
 ```
-SerpApi -> fetch_jobs.py -> raw_jobs.json -> load_to_bigquery.py -> BigQuery -> dbt tests
+SerpApi -> fetch_jobs.py -> raw_jobs.json -> load_to_bigquery.py -> jobs table -> jobs_latest view -> dbt tests
 ```
 
 ## Prerequisites
@@ -20,6 +20,8 @@ Before you begin, you need:
 dbt and the load script use your own Google login, so no key file is needed.
 
 ## Run it
+
+The commands below are for Windows PowerShell.
 
 1. Clone the repository:
 ```
@@ -55,11 +57,11 @@ Open `.env` and replace the placeholder with your own SerpApi key.
 ```
 python fetch_jobs.py
 ```
-If it worked, a file named `raw_jobs.json` appears in the project folder.
+If it worked, a file named `raw_jobs.json` appears in the project folder. Each run uses up to 15 of your 250 free SerpApi searches (3 search terms × 5 pages).
 
 8. Load the postings into BigQuery:
 
-Before you run it, open load_to_bigquery.py and replace platinum-tracer-484213-j4 with your own project ID in both places.
+Before you run it, open `load_to_bigquery.py` and replace `platinum-tracer-484213-j4` with your own project ID in both places.
 
 ```
 python load_to_bigquery.py
@@ -68,13 +70,13 @@ If it worked, the script prints a success message, and the table `jobs` in your 
 
 9. Create the `jobs_latest` view, which shows every posting once, with its newest row:
 
-Open `create_view.sql`, replace platinum-tracer-484213-j4 with your own project ID in both places. Then paste the file's contents into the BigQuery console query editor and click **Run**.
+Open `create_view.sql` and replace `platinum-tracer-484213-j4` with your own project ID in both places. Then paste the file's contents into the BigQuery console query editor and click **Run**.
 
 If it worked, `jobs_latest` appears under `job_market` in the BigQuery sidebar.
 
-10. Create the file profiles.yml in the folder `C:\Users\YourName\.dbt`, replacing YourName with your Windows user name.
+10. Create the file `profiles.yml` in the folder `C:\Users\YourName\.dbt`, replacing `YourName` with your Windows user name.
 
-Put this inside the file, and replace your-project-id with your own Google Cloud project ID:
+11. Put this inside the file, and replace `your-project-id` with your own Google Cloud project ID:
 
 ```yaml
 job_market_dbt:
@@ -88,13 +90,13 @@ job_market_dbt:
       location: US
 ```
 
-11. Go into the dbt folder:
+12. Go into the dbt folder:
 
 ```
 cd job_market_dbt
 ```
 
-12. Run the tests:
+13. Run the tests:
 ```
 dbt test
 ```
@@ -111,7 +113,7 @@ The tests check that:
 - `job_id` is never empty
 - `job_id` is unique, so no posting appears twice
 
-To run the tests, follow step 12 in "Run it". A passing run ends with `PASS=4`.
+To run the tests, follow step 13 in "Run it". A passing run ends with `PASS=4`.
 
 ## Troubleshooting
 
@@ -139,19 +141,19 @@ The table stores the postings as they were published, but it does not pull out t
 
 Each run appends its postings to `jobs`, so the table keeps history. The same posting can appear in several runs, and SQL removes duplicates when reading.
 
-The repository also contains load_to_duckdb.py, an early experiment that loads the same postings into a DuckDB file. It is optional and not a part of the pipeline above.
+The repository also contains `load_to_duckdb.py`, an early experiment that loads the same postings into a DuckDB file. It is optional and not part of the pipeline above.
 
 The Sandbox deletes tables and views after 60 days, so the tables and the view must be recreated after that.
 
 ## What I learned
 
-A pipeline should be safe to run more than once. My first version added rows every time I loaded the data, so running the load twice gave me duplicate postings. I now keep every load, because each row records when it was collected (`fetched_at`), and I remove duplicates when reading, using `job_id` and keeping the newest row.
+A pipeline should give correct results when it runs more than once. My first version added rows every time I loaded the data, so running the load twice gave me duplicate postings. I now keep every load, because each row records when it was collected (`fetched_at`), and I remove duplicates when reading, using `job_id` and keeping the newest row. Running the load twice still adds the rows twice to `jobs`, but the `jobs_latest` view shows each posting once.
 
 A pipeline should stop with an error instead of carrying on. A typo in the key name `jobs_results` made the script find no postings, and it finished without any error. dbt tests pass on an empty table, so the failure would have gone unnoticed. Now the script stops with an error if it sees no postings.
 
 ## Design decisions
 
-**Loading Data into BigQuery**
+**Loading data into BigQuery**
 
 - The script appends each new batch of jobs to the `jobs` table (WRITE_APPEND), so old data is never erased.
 - Since the same job may appear in more than one batch, duplicates are removed in SQL when reading, using `job_id` and keeping the newest `fetched_at`.

@@ -1,14 +1,17 @@
 # secret api key
-.env 
+.env
 # tools i installed
 dbt_env/
 dbt_env312/
 # dbt's diary and scratch paper, made new per run
 logs/
 target/
-# python cache: a copy made automatically for speed startign the programme
+# python cache: a copy made automatically for speed starting the programme
 __pycache__/
 # local database, script can remake it
 jobs.duckdb
 # downloaded job data, fetch_jobs.py makes it again
 raw_jobs.json
+# virtual environments visitors might create, they can rebuild them from requirements.txt
+venv/
+.venv/

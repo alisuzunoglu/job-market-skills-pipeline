@@ -11,7 +11,6 @@ load_dotenv()  # Reads env file
 api_key = os.getenv(
     "SERPAPI_KEY"
 )  # grabs value next to api key and stores it in api_key
-print("key_loaded:", api_key is not None, "length:", len(api_key) if api_key else 0)
 search_terms = [
     "data analyst",
     "junior data analyst",
@@ -26,7 +25,7 @@ for term in search_terms:  # for each title, run this section again
         "engine": "google_jobs",  # tells serp api to get the job postings
         "q": term,  # search for current title in the loop
         "location": "Netherlands",
-        "api_key": api_key,  # proves that it's me asking bc it ha a 250 search limit
+        "api_key": api_key,  # proves that it's me asking because it has a 250 search limit
     }
     for page in range(5):  # repeat 5 times
         # run it and save results
@@ -64,4 +63,4 @@ with open(
 ) as f:  # open new file called raw_jobs.json and write in it
     json.dump(
         {"jobs_results": list(jobs_by_id.values())}, f, indent=2
-    )  # write dicitonary to a file in a clean format
+    )  # write dictionary to a file in a clean format
